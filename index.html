@@ -305,7 +305,7 @@
 
                     <!-- Tabel Rujukan Visual -->
                     <div id="table-guide" class="hidden bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2 text-[10px] text-slate-300">
-                        <p class="font-bold text-center text-amber-400 border-b border-slate-800 pb-1 text-xs">TABEL TARIF IURAN</p>
+                        <p class="font-bold text-center text-amber-400 border-b border-slate-800 pb-1 text-xs">TABEL WAJIB ANGGOTA TAHUN 2026</p>
                         <div id="table-guide-rows" class="space-y-1"></div>
                     </div>
 
@@ -723,7 +723,7 @@
         const DEFAULT_TIERS = [
             { min: 0, pct: 0 },
             { min: 3500000, pct: 2.5 },
-            { min: 6530001, pct: 3 },
+            { min: 6531000, pct: 3 },
             { min: 8000000, pct: 5.5 },
             { min: 10800001, pct: 8 }
         ];
@@ -759,7 +759,9 @@
                 if (storedDe) debts = JSON.parse(storedDe);
                 if (storedEm) emergencyFund = JSON.parse(storedEm);
                 if (storedItb) itbAmount = parseFloat(storedItb);
-                if (storedTiers) { const t = JSON.parse(storedTiers); if (Array.isArray(t) && t.length) tiers = t; }
+                if (storedTiers) { const t = JSON.parse(storedTiers); if (Array.isArray(t) && t.length) tiers = t;
+                    const oldDefault = '[{"min":0,"pct":0},{"min":3500000,"pct":2.5},{"min":6530001,"pct":3},{"min":8000000,"pct":5.5},{"min":10800001,"pct":8}]';
+                    if (JSON.stringify(tiers) === oldDefault) tiers = DEFAULT_TIERS.map(x => ({...x})); }
                 // Migrasi nama kategori lama
                 transactions.forEach(tx => { if (tx.category === 'Iuran Pelopor') tx.category = 'Iuran'; });
             } catch (e) {
@@ -1785,8 +1787,8 @@ _Dikirim via DompetSaku App_`;
             const sorted = tiers.slice().sort((a, b) => a.min - b.min);
             box.innerHTML = sorted.map((t, i) => {
                 const next = sorted[i + 1];
-                const range = next ? `${formatIDR(t.min)} s/d ${formatIDR(next.min - 1)}` : `${formatIDR(t.min)} ke atas`;
-                const label = t.pct > 0 ? `Tetap + ${t.pct}%` : 'Hanya iuran tetap';
+                const range = next ? `${formatIDR(t.min)} s/d ${formatIDR(next.min - 1)}` : `${formatIDR(t.min)} Ke Atas`;
+                const label = t.pct > 0 ? `Tetap + ${t.pct.toFixed(1)}%` : `Hanya Tetap (${formatIDR(itbAmount)})`;
                 return `<div class="flex justify-between border-b border-slate-800/50 py-0.5"><span>${range}</span><span class="font-bold text-slate-200">${label}</span></div>`;
             }).join('');
         }
